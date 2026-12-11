@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:intl/intl.dart';
 
 class Formatters {
@@ -60,13 +61,26 @@ class Formatters {
     return NumberFormat.compact().format(count);
   }
 
-  /// Sanitize filename for safe saving on Android/Windows filesystem
-  static String sanitizeFileName(String name) {
+  /// Sanitize filename for safe saving on Android/Windows filesystem,
+  /// stripping illegal characters and truncating safely to max 80 UTF-8 bytes.
+  static String sanitizeFileName(String name, {int maxBytes = 80}) {
     final sanitized = name
-        .replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')
+        .replaceAll(RegExp(r'[\\/:*?"<>|\r\n]'), '_')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
     if (sanitized.isEmpty) return 'video';
-    return sanitized.length > 120 ? sanitized.substring(0, 120) : sanitized;
+
+    final buffer = StringBuffer();
+    int byteCount = 0;
+    for (final rune in sanitized.runes) {
+      final char = String.fromCharCode(rune);
+      final charBytes = utf8.encode(char).length;
+      if (byteCount + charBytes > maxBytes) break;
+      buffer.write(char);
+      byteCount += charBytes;
+    }
+
+    final truncated = buffer.toString().trim();
+    return truncated.isEmpty ? 'video' : truncated;
   }
 }

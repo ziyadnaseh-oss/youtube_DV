@@ -210,12 +210,13 @@ class MainActivity : FlutterActivity() {
                             val outTemplate = if (!customOutputPath.isNullOrBlank()) {
                                 customOutputPath
                             } else {
-                                "${downloadDir.absolutePath}/%(title)s.%(ext)s"
+                                "${downloadDir.absolutePath}/%(title).80B.%(ext)s"
                             }
 
                             val request = YoutubeDLRequest(url)
                             request.addOption("--no-warnings")
                             request.addOption("-o", outTemplate)
+                            request.addOption("--restrict-filenames")
                             request.addOption("--no-mtime")
 
                             if (isAudioOnly) {
